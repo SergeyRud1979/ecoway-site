@@ -608,3 +608,48 @@ a {
 #kazakhstan-map:focus {
     outline: none !important;
 }
+/* Компактная атрибуция карты Leaflet */
+#kazakhstan-map .leaflet-control-attribution {
+    font-size: 8px !important;
+    line-height: 12px !important;
+    color: #9AA69F !important;
+    background: rgba(255, 255, 255, 0.45) !important;
+    padding: 1px 4px !important;
+    border-radius: 4px 0 0 0;
+}
+
+#kazakhstan-map .leaflet-control-attribution a {
+    color: #7D9688 !important;
+    text-decoration: none;
+}
+/* Эмблема ЭкоWay поверх атрибуции Leaflet */
+#kazakhstan-map .leaflet-control-attribution {
+    position: relative;
+    width: 42px;
+    height: 42px;
+    overflow: hidden;
+    background: url("../images/logo.png") center / contain no-repeat !important;
+    font-size: 0 !important;
+    padding: 0 !important;
+    border-radius: 50%;
+}
+/* Заголовок внутри интерактивной карты */
+#map-title {
+    position: absolute;
+    top: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1000;
+    width: max-content;
+    max-width: 90%;
+    padding: 9px 16px;
+    background: rgba(255, 255, 255, 0.9);
+    color: #176B45;
+    font-size: 16px;
+    font-weight: 700;
+    text-align: center;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+}

@@ -57,7 +57,7 @@ if (mapElement && typeof L !== "undefined") {
 const map = L.map("kazakhstan-map", {
     zoomControl: true,
     scrollWheelZoom: true
-});
+ });
 
 
 
@@ -250,7 +250,7 @@ if (regionName.startsWith("Город")) {
 } else {
     marker.addTo(workMarkers);
 }
-
+}); // Завершаем перебор областей Казахстана
 
             // Центрируем Казахстан и сохраняем исходные границы карты
 const kazakhstanBounds = regionsLayer.getBounds();
@@ -341,6 +341,5 @@ borderLayer.bringToFront();
            mapElement.innerHTML =
                "Не удалось загрузить карту. Проверьте GeoJSON-файлы.";
        });
-});
 }
 
