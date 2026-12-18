@@ -56,7 +56,7 @@ if (mapElement && typeof L !== "undefined") {
   // Создаём интерактивную карту Казахстана
 const map = L.map("kazakhstan-map", {
     zoomControl: true,
-    scrollWheelZoom: true
+    scrollWheelZoom: "center"
  });
 
 
@@ -89,25 +89,45 @@ function highlightRegion(event) {
     function resetRegion(event) {
         regionsLayer.resetStyle(event.target);
     }
+// Назначаем взаимодействие областям
+function onEachRegion(feature, layer) {
 
-    // Назначаем взаимодействие областям
-    function onEachRegion(feature, layer) {
+    layer.on({
+        mouseover: highlightRegion,
+        mouseout: resetRegion
+    });
 
-        layer.on({
-            mouseover: highlightRegion,
-            mouseout: resetRegion
-        });
+    // Получаем название области из атрибутов GeoJSON
+    const properties = feature.properties || {};
+    const regionName = properties.Name || "Область Казахстана";
 
-        // Получаем название области из атрибутов GeoJSON
-        const properties = feature.properties || {};
+    layer.bindTooltip(regionName, {
+        sticky: true,
+        direction: "top"
+    });
 
-        const regionName = properties.Name || "Область Казахстана";
+    /// Переход на отдельную страницу города или области
+layer.on("click", function () {
 
-        layer.bindTooltip(regionName, {
-            sticky: true,
-            direction: "top"
-        });
+    if (regionName.startsWith("Город")) {
+
+        // Для городов открываем страницу города
+        const cityUrl = "pages/city.html?name=" +
+            encodeURIComponent(regionName);
+
+        window.location.href = cityUrl;
+
+    } else {
+
+        // Для областей открываем страницу области
+        const regionUrl = "pages/region.html?name=" +
+            encodeURIComponent(regionName);
+
+        window.location.href = regionUrl;
     }
+});
+}
+
 
     // Загружаем административные границы
     let regionsLayer;
@@ -236,7 +256,15 @@ const center = L.latLng(
         }),
         interactive: true
     });
+// Переход на отдельную страницу города
+if (regionName.startsWith("Город")) {
+    marker.on("click", function () {
+        const cityUrl = "pages/city.html?name=" +
+            encodeURIComponent(regionName);
 
+        window.location.href = cityUrl;
+    });
+}
     // Показываем название области при наведении
     marker.bindTooltip(
         `${regionName}: ${workCount} работ`,
@@ -275,6 +303,11 @@ map.dragging.disable();
    // Показываем маркеры городов только при увеличении
 // Отслеживаем изменение масштаба карты
 map.on("zoomend", function () {
+    const mapTitle = document.getElementById("map-title");
+
+if (mapTitle) {
+    mapTitle.style.opacity = map.getZoom() >= 6 ? "0" : "1";
+}
     if (map.getZoom() >= markersZoomLevel) {
     if (!map.hasLayer(cityMarkers)) {
         cityMarkers.addTo(map);

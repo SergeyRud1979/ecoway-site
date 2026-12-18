@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Регион — ТОО «ЭкоWay»</title>
+
+    <!-- Библиотека Leaflet -->
+    <link rel="stylesheet"
+          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+    <!-- Основные стили сайта -->
+    <link rel="stylesheet" href="../css/style.css">
+
+    <style>
+        /* Основной контейнер страницы региона */
+.region-page {
+    max-width: 1500px;
+    margin: 50px auto;
+    padding: 20px;
+}
+
+        .region-back {
+            display: inline-block;
+            margin-bottom: 25px;
+            color: #176B45;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .region-title {
+            color: #176B45;
+            margin-bottom: 15px;
+        }
+/* Две колонки: карта и описание работ */
+.region-layout {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 25px;
+    align-items: start;
+}
+
+/* Левая колонка карты */
+.region-map-column {
+    min-width: 0;
+}
+       /* Интерактивная карта области */
+#region-map {
+     background-color: #ffffff;
+    width: 100%;
+    height: 600px;
+    border-radius: 15px;
+    border: 1px solid #dce6df;
+    box-shadow: 0 8px 25px rgba(24, 70, 43, 0.08);
+}
+
+        /* Правая колонка с описанием работ */
+.region-data {
+    margin-top: 0;
+    padding: 25px;
+    background: #f2f7f0;
+    border-radius: 12px;
+    min-height: 300px;
+}
+    /* Логотип ТОО ЭкоWay вместо визуального обозначения Leaflet */
+#region-map .leaflet-control-attribution {
+    width: 48px;
+    height: 42px;
+    overflow: hidden;
+    font-size: 0;
+    background-color: #ffffff;
+    background-image: url("../images/logo.png");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
+    border-radius: 7px 0 0 0;
+}
+    </style>
+</head>
+
+<body>
+
+<main class="region-page">
+
+    <a href="../index.html" class="region-back">
+        ← Вернуться к карте Казахстана
+    </a>
+
+    <h1 class="region-title" id="region-name">
+        Загрузка региона...
+    </h1>
+
+    <div class="region-layout">
+
+    <!-- Левая колонка: интерактивная карта -->
+    <div class="region-map-column">
+        <div id="region-map"></div>
+    </div>
+
+    <!-- Правая колонка: описание работ -->
+    <section class="region-data">
+        <h2>Выполненные работы</h2>
+
+        <div id="region-description">
+            <p>
+                Информация о населённых пунктах и выполненных работах
+                будет добавлена позднее.
+            </p>
+        </div>
+    </section>
+
+</div>
+
+
+</main>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+
+    // Получаем название выбранной области из адресной строки
+    const params = new URLSearchParams(window.location.search);
+    const regionName = params.get("name");
+
+    const titleElement = document.getElementById("region-name");
+
+    // Соответствие названий областей именам GeoJSON-файлов
+  const regionFiles = {
+    "Область Абай": "abayskaya_oblast.geojson",
+    "Акмолинская область": "akmolinskaya_oblast.geojson",
+    "Актюбинская область": "aktyubinskaya_oblast.geojson",
+    "Алматинская область": "almatinskaya_oblast.geojson",
+    "Атырауская область": "atyrauskaya_oblast.geojson",
+    "Карагандинская область": "karagandinskaya_oblast.geojson",
+    "Костанайская область": "kostanayskaya_oblast.geojson",
+    "Кызылординская область": "kyzylordinskaya_oblast.geojson",
+    "Мангистауская область": "mangistauskaya_oblast.geojson",
+    "Павлодарская область": "pavlodarskaya_oblast.geojson",
+    "Северо-Казахстанская область": "severo_kazakhstanskaya_oblast.geojson",
+    "Туркестанская область": "turkestanskaya_oblast.geojson",
+    "Область Улытау": "ulytauskaya_oblast.geojson",
+    "Восточно-Казахстанская область": "vostochno_kazakhstanskaya_oblast.geojson",
+    "Западно-Казахстанская область": "zapadno_kazakhstanskaya_oblast.geojson",
+    "Жамбылская область": "zhambylskaya_oblast.geojson",
+    "Область Жетысу": "zhetysuskaya_oblast.geojson"
+};
+
+    if (regionName) {
+        titleElement.textContent = regionName;
+
+        const fileName = regionFiles[regionName];
+
+        if (fileName) {
+            const map = L.map("region-map", {
+                scrollWheelZoom: "center"
+            });
+
+            fetch("../data/regions/" + fileName)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error("Не удалось загрузить область");
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    const regionLayer = L.geoJSON(data, {
+                        style: {
+                            color: "#176B45",
+                            weight: 3,
+                            fillColor: "#00AFCA",
+                            fillOpacity: 0.25
+                        }
+                    }).addTo(map);
+
+                    // Получаем границы области
+const regionBounds = regionLayer.getBounds();
+
+// Размещаем область по центру карты
+map.fitBounds(regionBounds, {
+    padding: [25, 25]
+});
+
+// Запоминаем исходный масштаб
+const initialZoom = map.getZoom();
+
+// Ограничиваем перемещение границами области
+map.setMaxBounds(regionBounds.pad(0.15));
+map.options.maxBoundsViscosity = 1.0;
+
+// Запрещаем перемещение при исходном масштабе
+map.dragging.disable();
+
+// Управляем перемещением при изменении масштаба
+map.on("zoomend", function () {
+
+    if (map.getZoom() > initialZoom) {
+        map.dragging.enable();
+    } else {
+        map.dragging.disable();
+        map.flyTo(regionBounds.getCenter(), initialZoom, {
+    animate: true,
+    duration: 0.8
+});
+    }
+});
+                })
+                .catch(error => {
+                    console.error(error);
+                    titleElement.textContent =
+                        regionName + " — ошибка загрузки карты";
+                });
+        } else {
+            titleElement.textContent =
+                regionName + " — файл региона не найден";
+        }
+    } else {
+        titleElement.textContent = "Регион не выбран";
+    }
+</script>
+</body>
+</html>
