@@ -1,0 +1,13 @@
+# Виртуальное окружение Python
+.venv/
+
+# Настройки PyCharm
+.idea/
+
+# Кэш Python
+__pycache__/
+*.pyc
+
+# Системные файлы
+Thumbs.db
+.DS_Store
