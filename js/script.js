@@ -17,19 +17,37 @@ navigation.querySelectorAll("a").forEach(link => {
         navigation.classList.remove("open");
     });
 });
+// Дублирование элементов для бесшовного движения каждой полосы
+const activityTracks = document.querySelectorAll(
+    ".activity-track-main, .activity-track-services"
+);
 
-// Дублирование направлений для бесшовной анимации
-const activityTrack = document.querySelector(".activity-track");
+activityTracks.forEach(track => {
 
-if (activityTrack) {
-    const originalItems = Array.from(activityTrack.children);
+    // Запоминаем исходные элементы полосы
+    const originalItems = Array.from(track.children);
 
-    originalItems.forEach(item => {
-        const clone = item.cloneNode(true);
-        clone.setAttribute("aria-hidden", "true");
-        activityTrack.appendChild(clone);
-    });
-}
+    if (!originalItems.length) return;
+
+    // Измеряем ширину исходного набора
+    const originalWidth = track.scrollWidth;
+
+    // Сохраняем расстояние одного полного цикла
+    track.style.setProperty(
+        "--activity-loop-distance",
+        originalWidth + "px"
+    );
+
+    // Добавляем копии, пока полоса не заполнит пространство
+    while (track.scrollWidth < track.parentElement.clientWidth * 2) {
+
+        originalItems.forEach(item => {
+            const clone = item.cloneNode(true);
+            clone.setAttribute("aria-hidden", "true");
+            track.appendChild(clone);
+        });
+    }
+});
 
 // Подсветка активного пункта навигации
 const navigationLinks = document.querySelectorAll(".navigation a");
@@ -56,10 +74,22 @@ if (mapElement && typeof L !== "undefined") {
   // Создаём интерактивную карту Казахстана
 const map = L.map("kazakhstan-map", {
     zoomControl: true,
-    scrollWheelZoom: "center"
+    scrollWheelZoom: false
  });
 
+// Задержка включения масштабирования колёсиком мыши
+let wheelZoomTimer;
 
+mapElement.addEventListener("mouseenter", function () {
+    wheelZoomTimer = setTimeout(function () {
+        map.scrollWheelZoom.enable();
+    }, 500);
+});
+
+mapElement.addEventListener("mouseleave", function () {
+    clearTimeout(wheelZoomTimer);
+    map.scrollWheelZoom.disable();
+});
 
     // Стиль административных областей
 
@@ -284,7 +314,7 @@ if (regionName.startsWith("Город")) {
 const kazakhstanBounds = regionsLayer.getBounds();
 
 map.fitBounds(kazakhstanBounds, {
-    padding: [20, 20]
+    padding: [0, 0]
 });
 
 // Запоминаем исходный масштаб
@@ -375,4 +405,336 @@ borderLayer.bringToFront();
                "Не удалось загрузить карту. Проверьте GeoJSON-файлы.";
        });
 }
+
+
+// ==================================================
+// ВЫБОР НАПРАВЛЕНИЯ И ЦЕНТРИРОВАНИЕ ОБЕИХ ПОЛОС
+// ==================================================
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const mainTrack = document.querySelector(".activity-track-main");
+    const servicesTrack = document.querySelector(".activity-track-services");
+
+    if (!mainTrack || !servicesTrack) return;
+
+// Перетаскивание верхней полосы и карточек выбранного направления
+let suppressActivityClick = false;
+
+// Перетаскивание верхней полосы
+let mainDragging = false;
+let mainStartX = 0;
+let mainStartLeft = 0;
+let mainWasDragged = false;
+
+mainTrack.style.cursor = "grab";
+
+mainTrack.addEventListener("pointerdown", function (e) {
+    if (e.button !== 0) return;
+
+    mainDragging = true;
+    mainWasDragged = false;
+
+    mainStartX = e.clientX;
+    mainStartLeft = parseFloat(mainTrack.style.left) || 0;
+
+    mainTrack.style.position = "relative";
+    mainTrack.style.transition = "none";
+    mainTrack.style.animationPlayState = "paused";
+
+    // При движении верхней полосы нижняя замирает
+    servicesTrack.style.animationPlayState = "paused";
+
+    mainTrack.style.cursor = "grabbing";
+});
+
+document.addEventListener("pointermove", function (e) {
+    if (!mainDragging) return;
+
+    const distance = e.clientX - mainStartX;
+
+    if (Math.abs(distance) > 4) {
+        mainWasDragged = true;
+    }
+
+    mainTrack.style.left = (mainStartLeft + distance) + "px";
+});
+
+document.addEventListener("pointerup", function () {
+    if (!mainDragging) return;
+
+    mainDragging = false;
+    mainTrack.style.cursor = "grab";
+
+    mainTrack.style.transition = "";
+    mainTrack.style.animationPlayState = "";
+    servicesTrack.style.animationPlayState = "";
+
+    if (mainWasDragged) {
+        suppressActivityClick = true;
+
+        setTimeout(() => {
+            suppressActivityClick = false;
+        }, 200);
+    }
+
+    mainWasDragged = false;
+});
+
+// Перетаскивание карточек только внутри выбранного блока
+let serviceDragging = false;
+let serviceStartX = 0;
+let serviceStartTranslate = 0;
+let activeServiceList = null;
+let serviceWasDragged = false;
+
+servicesTrack.addEventListener("pointerdown", function (e) {
+
+    // Находим выбранное направление
+    const selectedGroup = servicesTrack.querySelector(
+        ".activity-service-group.is-selected"
+    );
+
+    if (!selectedGroup) return;
+
+    // Проверяем, нажали ли именно на список работ
+    const serviceList = e.target.closest(".activity-service-list");
+
+    if (!serviceList || !selectedGroup.contains(serviceList)) return;
+
+    if (e.button !== 0) return;
+
+    serviceDragging = true;
+    serviceWasDragged = false;
+
+    activeServiceList = serviceList;
+    serviceStartX = e.clientX;
+
+    // Получаем фактическое положение карточек
+    const currentTransform = getComputedStyle(serviceList).transform;
+
+    serviceStartTranslate = currentTransform === "none"
+        ? 0
+        : new DOMMatrix(currentTransform).m41;
+
+    // Останавливаем автоматическую прокрутку карточек
+    serviceList.style.transition = "none";
+    serviceList.style.transform =
+        "translateX(" + serviceStartTranslate + "px)";
+
+    serviceList.style.cursor = "grabbing";
+
+    e.preventDefault();
+});
+
+document.addEventListener("pointermove", function (e) {
+    if (!serviceDragging || !activeServiceList) return;
+
+    const distance = e.clientX - serviceStartX;
+
+    if (Math.abs(distance) > 4) {
+        serviceWasDragged = true;
+    }
+
+    const parentWidth = activeServiceList.parentElement.clientWidth;
+    const listWidth = activeServiceList.scrollWidth;
+
+    // Не даём карточкам уйти за пределы видимой области
+    const minTranslate = Math.min(0, parentWidth - listWidth);
+
+    let newTranslate = serviceStartTranslate + distance;
+
+    newTranslate = Math.max(
+        minTranslate,
+        Math.min(0, newTranslate)
+    );
+
+    activeServiceList.style.transform =
+        "translateX(" + newTranslate + "px)";
+});
+
+document.addEventListener("pointerup", function () {
+    if (!serviceDragging) return;
+
+    serviceDragging = false;
+
+    if (activeServiceList) {
+        activeServiceList.style.cursor = "grab";
+    }
+
+    activeServiceList = null;
+
+    if (serviceWasDragged) {
+        suppressActivityClick = true;
+
+        setTimeout(() => {
+            suppressActivityClick = false;
+        }, 200);
+    }
+
+    serviceWasDragged = false;
+});
+
+document.addEventListener("pointercancel", function () {
+    mainDragging = false;
+    serviceDragging = false;
+
+    mainTrack.style.cursor = "grab";
+    mainTrack.style.transition = "";
+    mainTrack.style.animationPlayState = "";
+
+    servicesTrack.style.animationPlayState = "";
+
+    if (activeServiceList) {
+        activeServiceList.style.cursor = "grab";
+    }
+
+    activeServiceList = null;
+});
+
+    const mainItems = mainTrack.querySelectorAll(
+        ".activity-item[data-group]"
+    );
+
+    const serviceGroups = servicesTrack.querySelectorAll(
+        ".activity-service-group[data-group]"
+    );
+
+    let resumeTimer;
+    let selectionToken = 0;
+
+    // Центрируем выбранный элемент относительно окна
+    function centerElement(track, element) {
+
+        const trackWidth = track.parentElement.clientWidth;
+        const elementRect = element.getBoundingClientRect();
+
+        const elementCenter = elementRect.left + elementRect.width / 2;
+        const windowCenter = track.parentElement.getBoundingClientRect().left
+            + trackWidth / 2;
+
+        return windowCenter - elementCenter;
+    }
+
+    // Обработка нажатия на направление
+    mainItems.forEach(function (item) {
+
+        item.addEventListener("click", function () {
+            if (suppressActivityClick) return;
+
+            const groupName = item.dataset.group;
+
+            const selectedGroup = servicesTrack.querySelector(
+                '.activity-service-group[data-group="' + groupName + '"]'
+            );
+
+            if (!selectedGroup) return;
+
+            selectionToken++;
+            const currentToken = selectionToken;
+
+            clearTimeout(resumeTimer);
+
+            // Останавливаем движение обеих полос
+            mainTrack.style.animationPlayState = "paused";
+            servicesTrack.style.animationPlayState = "paused";
+
+            // Убираем предыдущее выделение
+            mainItems.forEach(function (element) {
+                element.classList.remove("is-selected");
+            });
+
+            serviceGroups.forEach(function (group) {
+                group.classList.remove("is-selected");
+            });
+
+            // Выделяем выбранное направление и список работ
+            item.classList.add("is-selected");
+            selectedGroup.classList.add("is-selected");
+
+            // Временно отключаем переход и сбрасываем старые смещения
+            mainTrack.style.transition = "none";
+            servicesTrack.style.transition = "none";
+
+            mainTrack.style.translate = "0px 0px";
+            servicesTrack.style.translate = "0px 0px";
+
+            // Обновляем расположение элементов после сброса смещения
+            mainTrack.getBoundingClientRect();
+            servicesTrack.getBoundingClientRect();
+
+            requestAnimationFrame(function () {
+
+                if (currentToken !== selectionToken) return;
+
+                // Рассчитываем центрирование обеих полос
+                const mainOffset = centerElement(mainTrack, item);
+                const servicesOffset = centerElement(
+                    servicesTrack,
+                    selectedGroup
+                );
+// Проверяем, помещается ли список работ в видимую область
+const selectedList = selectedGroup.querySelector(".activity-service-list");
+
+let listOverflow = 0;
+
+if (selectedList) {
+    listOverflow = Math.max(0, selectedList.scrollWidth - selectedList.parentElement.clientWidth);
+}
+// Центрируем короткий список, длинный оставляем с прокруткой
+if (selectedList) {
+    if (listOverflow > 0) {
+        selectedList.style.width = "max-content";
+        selectedList.style.minWidth = "max-content";
+        selectedList.style.justifyContent = "flex-start";
+    } else {
+        selectedList.style.width = "100%";
+        selectedList.style.minWidth = "100%";
+        selectedList.style.justifyContent = "center";
+    }
+}
+// Если список длиннее видимой области — плавно прокручиваем его
+if (selectedList && listOverflow > 0) {
+    selectedList.style.transition = "none";
+    selectedList.style.transform = "translateX(0px)";
+
+    selectedList.getBoundingClientRect();
+
+    selectedList.style.transition = "transform 10s linear";
+    selectedList.style.transform = "translateX(-" + listOverflow + "px)";
+}
+                // Возвращаем плавное перемещение
+                mainTrack.style.transition = "translate 0.8s ease";
+                servicesTrack.style.transition = "translate 0.8s ease";
+
+                // Центрируем выбранные элементы
+                mainTrack.style.translate = mainOffset + "px 0px";
+                servicesTrack.style.translate = servicesOffset + "px 0px";
+
+                // Через 3 секунды снимаем выделение
+                resumeTimer = setTimeout(function () {
+
+                    if (currentToken !== selectionToken) return;
+
+                    item.classList.remove("is-selected");
+                    selectedGroup.classList.remove("is-selected");
+
+                    // Возвращаем полосы в исходное положение
+                    mainTrack.style.translate = "0px 0px";
+                    servicesTrack.style.translate = "0px 0px";
+
+                    // Возобновляем движение
+                    mainTrack.style.animationPlayState = "";
+                    servicesTrack.style.animationPlayState = "";
+
+                }, 11000);
+
+            });
+
+        });
+
+    });
+
+});
+
 

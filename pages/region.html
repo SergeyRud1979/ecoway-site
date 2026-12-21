@@ -20,18 +20,59 @@
     padding: 20px;
 }
 
-        .region-back {
-            display: inline-block;
-            margin-bottom: 25px;
-            color: #176B45;
-            text-decoration: none;
-            font-weight: 600;
-        }
+       /* Ссылка возврата к карте */
+/* Ссылка возврата к карте */
+.region-back {
+    display: inline-flex;
+    align-items: center;
+    margin-bottom: 22px;
+    padding: 9px 16px;
 
-        .region-title {
-            color: #176B45;
-            margin-bottom: 15px;
-        }
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.10);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 6px;
+
+    text-decoration: none;
+    font-weight: 500;
+    transition: 0.3s;
+    backdrop-filter: blur(6px);
+}
+
+.region-back:hover {
+    background: rgba(255, 255, 255, 0.22);
+    border-color: #b6d96c;
+    color: #ffffff;
+}
+
+/* Название области */
+.region-title {
+    display: table;
+    position: relative;
+    padding: 0 0 12px 0;
+    margin-bottom: 20px;
+
+    color: #ffffff;
+    background: none;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+
+    font-size: 32px;
+    font-weight: 600;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+.region-title::after {
+    content: "";
+    display: block;
+    width: 75px;
+    height: 3px;
+    margin-top: 10px;
+    background: #b6d96c;
+    border-radius: 3px;
+}
+
 /* Две колонки: карта и описание работ */
 .region-layout {
     display: grid;
@@ -55,12 +96,35 @@
 }
 
         /* Правая колонка с описанием работ */
+/* Блок выполненных работ */
 .region-data {
     margin-top: 0;
-    padding: 25px;
-    background: #f2f7f0;
-    border-radius: 12px;
+    padding: 28px;
     min-height: 300px;
+
+    background: rgba(3, 61, 39, 0.88);
+    border: 1px solid rgba(150, 220, 160, 0.55);
+    border-radius: 16px;
+
+    box-shadow:
+        0 10px 30px rgba(0, 25, 15, 0.25),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+
+    color: #ffffff;
+    backdrop-filter: blur(8px);
+}
+
+.region-data h2 {
+    color: #ffffff;
+    font-size: 25px;
+    margin-bottom: 14px;
+    text-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+}
+
+.region-data p {
+    color: #e5f5e9;
+    font-size: 16px;
+    line-height: 1.7;
 }
     /* Логотип ТОО ЭкоWay вместо визуального обозначения Leaflet */
 #region-map .leaflet-control-attribution {
@@ -75,6 +139,22 @@
     background-size: contain;
     border-radius: 7px 0 0 0;
 }
+  /* Фоновая экологическая текстура страницы */
+body {
+    background-color: #06452d;
+    background-image:
+        linear-gradient(
+            rgba(0, 45, 25, 0.25),
+            rgba(0, 45, 25, 0.25)
+        ),
+        url("../images/eco-background.png");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    color: #ffffff;
+    min-height: 100vh;
+}
     </style>
 </head>
 
@@ -82,7 +162,7 @@
 
 <main class="region-page">
 
-    <a href="../index.html" class="region-back">
+    <a href="../index.html#kazakhstan-map" class="region-back">
         ← Вернуться к карте Казахстана
     </a>
 
@@ -119,7 +199,7 @@
 
     // Получаем название выбранной области из адресной строки
     const params = new URLSearchParams(window.location.search);
-    const regionName = params.get("name");
+    const regionName = (params.get('name') || '').trim();
 
     const titleElement = document.getElementById("region-name");
 
@@ -141,7 +221,10 @@
     "Восточно-Казахстанская область": "vostochno_kazakhstanskaya_oblast.geojson",
     "Западно-Казахстанская область": "zapadno_kazakhstanskaya_oblast.geojson",
     "Жамбылская область": "zhambylskaya_oblast.geojson",
-    "Область Жетысу": "zhetysuskaya_oblast.geojson"
+    "Область Жетысу": "zhetysuskaya_oblast.geojson",
+      "Абайская область": "abayskaya_oblast.geojson",
+      "Жетысуская область": "zhetysusyskaya_oblast.geojson",
+      "Улытауская область": "ulytauskaya_oblast.geojson",
 };
 
     if (regionName) {

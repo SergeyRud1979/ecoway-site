@@ -214,7 +214,7 @@ a {
     padding: 30px;
     background:
         linear-gradient(0deg, rgba(13, 60, 39, 0.7), transparent 65%),
-        url("../images/hero-landscape.jpg") center/cover no-repeat,
+        url("../images/eco-background.png") center/cover no-repeat,
         linear-gradient(135deg, #91bd82, #286c4b);
 }
 
@@ -231,57 +231,199 @@ a {
     letter-spacing: 2px;
 }
 
-/* ПОЛОСА НАПРАВЛЕНИЙ */
+
+/* ДВУХУРОВНЕВАЯ ПОЛОСА НАПРАВЛЕНИЙ */
 
 .activity-strip {
     background: var(--green-dark);
     color: white;
     overflow: hidden;
-    padding: 22px 0;
+    padding: 0;
     border-top: 5px solid white;
     border-bottom: 5px solid white;
 }
 
+/* Общие настройки движущихся строк */
 .activity-track {
     display: flex;
     width: max-content;
-    animation: activity-scroll 35s linear infinite;
+    align-items: stretch;
+    animation-name: activity-scroll;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
 }
 
+/* Верхняя полоса — основные направления */
+.activity-track-main {
+    animation-duration: 120s;
+    animation-delay: 0s;
+}
+
+
+/* Нижняя полоса — группы конкретных видов работ */
+.activity-track-services {
+    animation-duration: 120s;
+    align-items: stretch;
+}
+
+/* Выбранная группа — занимает видимую область */
+.activity-service-group.is-selected {
+    flex: 0 0 100%;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    box-sizing: border-box;
+}
+
+/* Горизонтальный список видов работ */
+.activity-service-list {
+    display: flex;
+    flex-direction: row;
+    width: max-content;
+    height: 100%;
+}
+
+/* Отдельный вид работы */
+.activity-service-list .activity-item {
+    flex: 0 0 240px;
+    width: 240px;
+    min-height: 60px;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    white-space: normal;
+    line-height: 1.3;
+    font-size: 13px;
+    font-weight: 500;
+    color: #ffffff;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+    box-sizing: border-box;
+}
+
+/* Цвета направлений */
+.activity-service-group.group-eco { background: #218838; }
+.activity-service-group.group-water { background: #087fc1; }
+.activity-service-group.group-mining { background: #e87513; }
+.activity-service-group.group-land { background: #a78345; }
+.activity-service-group.group-safety { background: #bd3030; }
+.activity-service-group.group-gis { background: #304d91; }
+.activity-service-group.group-monitoring { background: #008b8b; }
+.activity-service-group.group-engineering { background: #6654a3; }
+
+/* Остановка движения при наведении */
 .activity-strip:hover .activity-track {
     animation-play-state: paused;
 }
 
+
+/* Элементы полос */
 .activity-item {
-    width: 245px;
-    min-height: 95px;
-    padding: 10px 22px;
+    flex: 0 0 auto;
+    min-height: 65px;
+    padding: 14px 30px;
     display: flex;
-    flex-direction: column;
     align-items: center;
     justify-content: center;
     text-align: center;
-    border-right: 1px solid rgba(255,255,255,0.35);
-    font-weight: bold;
+    border-right: 1px solid rgba(255,255,255,0.2);
+    font-weight: 600;
+    white-space: nowrap;
 }
 
-.activity-item:nth-child(3n) {
-    background: rgba(201, 163, 38, 0.18);
+/* Верхние элементы */
+.activity-track-main .activity-item {
+    min-height: 75px;
+    font-size: 17px;
+    color: #ffffff;
 }
 
-.activity-item span {
-    font-size: 30px;
-    color: #d7c26b;
-    margin-bottom: 7px;
+/* Нижние элементы */
+.activity-track-services .activity-item {
+    min-height: 60px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #e5f0e8;
 }
 
+/* Анимация движения */
 @keyframes activity-scroll {
     from {
         transform: translateX(0);
     }
     to {
-        transform: translateX(-50%);
+        transform: translateX(calc(-1 * var(--activity-loop-distance, 0px)));
     }
+}
+
+/* Настройки для телефонов */
+@media (max-width: 768px) {
+    .activity-track-main .activity-item {
+        font-size: 14px;
+        min-height: 60px;
+        padding: 12px 20px;
+    }
+
+    .activity-track-services .activity-item {
+        font-size: 12px;
+        min-height: 50px;
+        padding: 10px 18px;
+    }
+}
+
+/* Цвета основных направлений и соответствующих видов работ */
+
+.activity-track-main .group-eco,
+.activity-track-services .group-eco {
+    background: #218838;
+}
+
+.activity-track-main .group-water,
+.activity-track-services .group-water {
+    background: #087fc1;
+}
+
+.activity-track-main .group-mining,
+.activity-track-services .group-mining {
+    background: #e87513;
+}
+
+.activity-track-main .group-land,
+.activity-track-services .group-land {
+    background: #a78345;
+}
+
+.activity-track-main .group-safety,
+.activity-track-services .group-safety {
+    background: #bd3030;
+}
+
+.activity-track-main .group-gis,
+.activity-track-services .group-gis {
+    background: #304d91;
+}
+
+.activity-track-main .group-monitoring,
+.activity-track-services .group-monitoring {
+    background: #008b8b;
+}
+
+/* Сметная документация */
+.activity-track-main .group-engineering,
+.activity-track-services .group-engineering {
+    background: #6654a3;
+}
+
+/* Плавное изменение при наведении */
+
+.activity-track-main .activity-item {
+    transition: filter 0.3s ease;
+}
+
+.activity-track-main .activity-item:hover {
+    filter: brightness(1.15);
 }
 
 /* ОБЩИЕ СЕКЦИИ */
@@ -352,48 +494,150 @@ a {
     margin: 25px 0;
 }
 
-/* НАПРАВЛЕНИЯ */
+
+/* ОСНОВНЫЕ НАПРАВЛЕНИЯ ДЕЯТЕЛЬНОСТИ */
 
 .directions {
-    background: #e8f2e5;
+    background: #f5f8f2;
 }
 
 .direction-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 22px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    align-items: stretch;
 }
 
 .direction-card {
-    background: white;
-    padding: 28px 22px;
-    border-radius: 12px;
-    border-bottom: 4px solid transparent;
-    transition: 0.3s;
+    min-width: 0;
+    background: #ffffff;
+    border: 1px solid #d8e5d8;
+    border-radius: 13px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 3px 12px rgba(24, 70, 43, 0.06);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
 .direction-card:hover {
-    transform: translateY(-7px);
-    border-bottom-color: var(--gold);
-    box-shadow: 0 12px 30px rgba(24, 70, 43, 0.1);
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(24, 70, 43, 0.14);
 }
 
+/* Верхняя фотозона карточки */
+.direction-image {
+    min-height: 112px;
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    padding: 12px 14px;
+    background: linear-gradient(135deg, #397e50, #9abd7d);
+    background-position: center;
+    background-size: cover;
+}
+
+/* Разные цветовые фоны направлений до добавления фотографий */
+.direction-eco .direction-image {
+    background-image: linear-gradient(135deg, #286b38, #9abd70);
+}
+
+.direction-water .direction-image {
+    background-image: linear-gradient(135deg, #087da1, #8bc9d2);
+}
+
+.direction-mining .direction-image {
+    background-image: linear-gradient(135deg, #79502d, #d3a05b);
+}
+
+.direction-land .direction-image {
+    background-image: linear-gradient(135deg, #6b8742, #c2cb77);
+}
+
+.direction-safety .direction-image {
+    background-image: linear-gradient(135deg, #315b55, #8eaaa0);
+}
+
+.direction-gis .direction-image {
+    background-image: linear-gradient(135deg, #31568b, #91b5d0);
+}
+
+.direction-monitoring .direction-image {
+    background-image: linear-gradient(135deg, #277c65, #a2c98c);
+}
+
+.direction-engineering .direction-image {
+    background-image: linear-gradient(135deg, #52636b, #b4c3c5);
+}
+
+/* Зелёная плашка с названием */
+.direction-image h3 {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    margin: 0;
+    padding: 10px 10px 10px 55px;
+    color: #ffffff;
+    font-size: 16px;
+    line-height: 1.25;
+    background: rgba(13, 76, 46, 0.88);
+    border-radius: 7px;
+}
+
+/* Иконка направления */
 .direction-icon {
-    font-size: 38px;
-    color: var(--green-main);
-    margin-bottom: 15px;
+    position: absolute;
+    z-index: 2;
+    left: 13px;
+    bottom: 8px;
+    width: 43px;
+    height: 43px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #ffffff;
+    border-radius: 10px;
+    background: #176b45;
+    color: #f2df75;
+    font-size: 27px;
 }
 
-.direction-card h3 {
-    color: var(--green-dark);
-    font-size: 19px;
-    margin-bottom: 12px;
+/* Текстовая часть карточки */
+.direction-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 13px 15px 14px;
 }
 
 .direction-card p {
-    color: #617267;
-    font-size: 14px;
+    flex: 1;
+    margin: 0 0 13px;
+    color: #4f6258;
+    font-size: 13px;
+    line-height: 1.45;
 }
+
+/* Кнопка Подробнее */
+.direction-link {
+    display: block;
+    align-self: center;
+    min-width: 145px;
+    padding: 6px 15px;
+    border: 1.5px solid #176b45;
+    border-radius: 18px;
+    color: #176b45;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 700;
+    transition: 0.25s ease;
+}
+
+.direction-link:hover {
+    background: #176b45;
+    color: #ffffff;
+}
+
 
 /* ГЕОГРАФИЯ */
 
@@ -652,4 +896,69 @@ a {
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
     pointer-events: none;
     transition: opacity 0.3s ease;
+}
+/* Выделение выбранного направления */
+.activity-track-main .activity-item.is-selected {
+    filter: brightness(1.2);
+    outline: 3px solid #ffffff;
+    outline-offset: -4px;
+    position: relative;
+    z-index: 2;
+    box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.45);
+}
+
+/* Выделение списка конкретных видов работ */
+.activity-service-group.is-selected {
+    filter: brightness(1.15);
+    outline: 3px solid #ffffff;
+    outline-offset: -3px;
+    position: relative;
+    z-index: 2;
+    box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.35);
+}
+
+/* =========================================
+   ЦЕНТРИРОВАНИЕ ВЫБРАННОГО НАПРАВЛЕНИЯ
+   ========================================= */
+
+/* Плавное перемещение обеих полос */
+.activity-track-main,
+.activity-track-services {
+    transition: translate 0.8s ease;
+}
+
+/* Выбранная группа — без принудительного растяжения */
+.activity-service-group.is-selected {
+    flex: 0 0 100%;
+    width: 100vw;
+    max-width: 100vw;
+    min-width: 0;
+    overflow: hidden;
+    box-sizing: border-box;
+}
+
+/* Список работ внутри выбранной группы */
+.activity-service-group.is-selected .activity-service-list {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    width: max-content;
+    min-width: max-content;
+    transition: transform 8s linear;
+}
+
+/* Выделение выбранного направления */
+.activity-track-main .activity-item.is-selected {
+    outline: 3px solid #ffffff;
+    outline-offset: -4px;
+    filter: brightness(1.2);
+    position: relative;
+    z-index: 3;
+}
+
+/* Выделение списка работ */
+.activity-service-group.is-selected {
+    outline: 3px solid #ffffff;
+    outline-offset: -3px;
+    z-index: 3;
 }

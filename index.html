@@ -83,50 +83,151 @@
 </section>
 
 
-<!-- ДВИЖУЩАЯСЯ ПОЛОСА НАПРАВЛЕНИЙ -->
+<
+<!-- ДВУХУРОВНЕВАЯ ДВИЖУЩАЯСЯ ПОЛОСА НАПРАВЛЕНИЙ -->
 <section class="activity-strip" id="services">
 
-    <div class="activity-track">
 
-        <div class="activity-item">
-            <span>♧</span>
-            Экологическое проектирование
-        </div>
+<div class="activity-track activity-track-main">
 
-        <div class="activity-item">
-            <span>◉</span>
-            Водоохранные зоны и полосы
-        </div>
-
-        <div class="activity-item">
-            <span>△</span>
-            Рекультивация нарушенных земель
-        </div>
-
-        <div class="activity-item">
-            <span>⌁</span>
-            Экологический мониторинг
-        </div>
-
-        <div class="activity-item">
-            <span>⌖</span>
-            ГИС и пространственный анализ
-        </div>
-
-        <div class="activity-item">
-            <span>⌘</span>
-            Инженерные изыскания
-        </div>
-
-        <div class="activity-item">
-            <span>♧</span>
-            Гидрологические исследования
-        </div>
-
+    <div class="activity-item group-eco" data-group="eco">
+        <span>♧</span>
+        Природоохранное проектирование
     </div>
 
-</section>
+    <div class="activity-item group-water" data-group="water">
+        <span>◉</span>
+        Водные ресурсы и гидрология
+    </div>
 
+    <div class="activity-item group-mining" data-group="mining">
+        <span>△</span>
+        Недропользование и рекультивация
+    </div>
+
+    <div class="activity-item group-land" data-group="land">
+        <span>⌖</span>
+        Землеустройство
+    </div>
+
+    <div class="activity-item group-safety" data-group="safety">
+        <span>⚙</span>
+        Промышленная безопасность
+    </div>
+
+    <div class="activity-item group-gis" data-group="gis">
+        <span>⌘</span>
+        ГИС и картография
+    </div>
+
+    <div class="activity-item group-monitoring" data-group="monitoring">
+        <span>⌁</span>
+        Экологический мониторинг
+    </div>
+
+</div>
+
+<
+<!-- Нижний уровень: виды работ по направлениям -->
+<div class="activity-track activity-track-services">
+
+    <!-- Природоохранное проектирование -->
+    <div class="activity-service-group group-eco" data-group="eco">
+        <div class="activity-service-list">
+            <div class="activity-item">Разработка разделов охраны окружающей среды (РООС)</div>
+            <div class="activity-item">Разработка материалов оценки воздействия на окружающую среду (ОВОС)</div>
+            <div class="activity-item">Проведение скрининга воздействий намечаемой деятельности</div>
+            <div class="activity-item">Разработка нормативов допустимых выбросов и сбросов загрязняющих веществ</div>
+            <div class="activity-item">Разработка программ управления отходами</div>
+            <div class="activity-item">Разработка программ производственного экологического контроля</div>
+            <div class="activity-item">Разработка планов природоохранных мероприятий</div>
+            <div class="activity-item">Организация и проведение общественных слушаний</div>
+            <div class="activity-item">Экологическое сопровождение природопользователей</div>
+        </div>
+    </div>
+
+    <!-- Водные ресурсы и гидрология -->
+    <div class="activity-service-group group-water" data-group="water">
+        <div class="activity-service-list">
+            <div class="activity-item">Разработка проектов водоохранных зон и полос водных объектов</div>
+            <div class="activity-item">Разработка проектов зон санитарной охраны источников питьевого водоснабжения</div>
+            <div class="activity-item">Гидрологические исследования и расчёты</div>
+            <div class="activity-item">Определение границ водосборных бассейнов и площадей</div>
+            <div class="activity-item">Анализ многолетнего режима уровней и расходов воды</div>
+            <div class="activity-item">Исследование русловых процессов и динамики береговой линии</div>
+            <div class="activity-item">Оценка состояния водных объектов и водосборных территорий</div>
+        </div>
+    </div>
+
+    <!-- Недропользование и рекультивация -->
+    <div class="activity-service-group group-mining" data-group="mining">
+        <div class="activity-service-list">
+            <div class="activity-item">Разработка планов ликвидации последствий операций по недропользованию</div>
+            <div class="activity-item">Разработка разделов плана горных работ</div>
+            <div class="activity-item">Разработка проектов рекультивации нарушенных земель</div>
+            <div class="activity-item">Разработка проектов ликвидации объектов горных работ</div>
+            <div class="activity-item">Оценка состояния нарушенных земель и техногенных объектов</div>
+            <div class="activity-item">Расчёт объёмов горных масс и вскрышных пород</div>
+            <div class="activity-item">Подготовка материалов по обращению с техногенными минеральными образованиями</div>
+        </div>
+    </div>
+
+    <!-- Землеустройство -->
+    <div class="activity-service-group group-land" data-group="land">
+        <div class="activity-service-list">
+            <div class="activity-item">Разработка проектов внутрихозяйственного землеустройства</div>
+            <div class="activity-item">Подготовка землеустроительных и картографических материалов</div>
+            <div class="activity-item">Пространственный анализ земельных участков и территорий</div>
+        </div>
+    </div>
+
+    <!-- Промышленная безопасность -->
+    <div class="activity-service-group group-safety" data-group="safety">
+        <div class="activity-service-list">
+            <div class="activity-item">Разработка деклараций промышленной безопасности</div>
+            <div class="activity-item">Разработка разделов промышленной безопасности проектной документации</div>
+            <div class="activity-item">Подготовка документации по гражданской обороне и чрезвычайным ситуациям (ГО и ЧС)</div>
+            <div class="activity-item">Разработка материалов по предупреждению и ликвидации аварийных ситуаций</div>
+        </div>
+    </div>
+
+    <!-- ГИС и картография -->
+    <div class="activity-service-group group-gis" data-group="gis">
+        <div class="activity-service-list">
+            <div class="activity-item">ГИС-анализ и пространственное моделирование</div>
+            <div class="activity-item">Создание тематических и инженерно-экологических карт</div>
+            <div class="activity-item">Цифровая обработка и анализ пространственных данных</div>
+            <div class="activity-item">Обработка геодезических данных, предоставленных заказчиком</div>
+            <div class="activity-item">Обработка батиметрических данных, предоставленных заказчиком</div>
+            <div class="activity-item">Построение цифровых моделей рельефа и поверхности</div>
+            <div class="activity-item">Подготовка данных в форматах GeoJSON, KML и GeoPackage</div>
+            <div class="activity-item">Оцифровка картографических материалов и объектов</div>
+            <div class="activity-item">Расчёт площадей, расстояний и объёмов по пространственным данным</div>
+        </div>
+    </div>
+
+    <!-- Экологический мониторинг -->
+    <div class="activity-service-group group-monitoring" data-group="monitoring">
+        <div class="activity-service-list">
+            <div class="activity-item">Разработка программ экологического мониторинга</div>
+            <div class="activity-item">Анализ результатов наблюдений за состоянием окружающей среды</div>
+            <div class="activity-item">Дистанционный мониторинг земель и водных объектов</div>
+            <div class="activity-item">Анализ многолетней динамики состояния природных объектов</div>
+            <div class="activity-item">Мониторинг растительного покрова и состояния земель</div>
+        </div>
+    </div>
+
+    <!-- Сметная документация -->
+    <div class="activity-service-group group-engineering" data-group="engineering">
+        <div class="activity-service-list">
+            <div class="activity-item">Составление сметной документации в АВС</div>
+            <div class="activity-item">Расчёт стоимости проектных и инженерно-изыскательских работ</div>
+            <div class="activity-item">Подготовка локальных и объектных смет</div>
+        </div>
+    </div>
+
+</div>
+</section>
 
 <!-- О КОМПАНИИ -->
 <section class="section" id="about">
@@ -169,7 +270,8 @@
 </section>
 
 
-<!-- ОСНОВНЫЕ НАПРАВЛЕНИЯ -->
+
+<!-- ОСНОВНЫЕ НАПРАВЛЕНИЯ ДЕЯТЕЛЬНОСТИ -->
 <section class="section directions" id="projects">
     <div class="container">
 
@@ -180,34 +282,106 @@
 
         <div class="direction-grid">
 
-            <article class="direction-card">
-                <div class="direction-icon">♧</div>
-                <h3>Экологическое проектирование</h3>
-                <p>Разработка природоохранной и экологической документации.</p>
+            <!-- Экология -->
+            <article class="direction-card direction-eco">
+                <div class="direction-image">
+                    <span class="direction-icon">♧</span>
+                    <h3>Экология</h3>
+                </div>
+                <div class="direction-content">
+                    <p>Разработка природоохранной документации, ОВОС, экологические разрешения, управление отходами и экологическое сопровождение.</p>
+                    <a href="#services" class="direction-link">Подробнее →</a>
+                </div>
             </article>
 
-            <article class="direction-card">
-                <div class="direction-icon">⌖</div>
-                <h3>Водные ресурсы</h3>
-                <p>Водоохранные зоны, гидрологические исследования и мониторинг.</p>
+            <!-- Водные ресурсы -->
+            <article class="direction-card direction-water">
+                <div class="direction-image">
+                    <span class="direction-icon">≋</span>
+                    <h3>Водные ресурсы</h3>
+                </div>
+                <div class="direction-content">
+                    <p>Проектирование водоохранных зон и полос, гидрологические расчёты, исследования водных объектов и оценка водных ресурсов.</p>
+                    <a href="#services" class="direction-link">Подробнее →</a>
+                </div>
             </article>
 
-            <article class="direction-card">
-                <div class="direction-icon">△</div>
-                <h3>Недропользование</h3>
-                <p>Ликвидация последствий горных работ и рекультивация земель.</p>
+            <!-- Недропользование -->
+            <article class="direction-card direction-mining">
+                <div class="direction-image">
+                    <span class="direction-icon">△</span>
+                    <h3>Недропользование</h3>
+                </div>
+                <div class="direction-content">
+                    <p>Планы ликвидации последствий операций по недропользованию, проекты горных работ и рекультивация нарушенных земель.</p>
+                    <a href="#services" class="direction-link">Подробнее →</a>
+                </div>
             </article>
 
-            <article class="direction-card">
-                <div class="direction-icon">⌘</div>
-                <h3>ГИС и картография</h3>
-                <p>Пространственный анализ, тематическое картографирование и геоданные.</p>
+            <!-- Землеустройство -->
+            <article class="direction-card direction-land">
+                <div class="direction-image">
+                    <span class="direction-icon">⌖</span>
+                    <h3>Землеустройство</h3>
+                </div>
+                <div class="direction-content">
+                    <p>Землеустроительные и картографические материалы, пространственный анализ и оценка состояния земель.</p>
+                    <a href="#services" class="direction-link">Подробнее →</a>
+                </div>
+            </article>
+
+            <!-- Промышленная безопасность -->
+            <article class="direction-card direction-safety">
+                <div class="direction-image">
+                    <span class="direction-icon">⬡</span>
+                    <h3>Промышленная безопасность</h3>
+                </div>
+                <div class="direction-content">
+                    <p>Декларации промышленной безопасности, документация по ГО и ЧС, оценка рисков и предупреждение аварийных ситуаций.</p>
+                    <a href="#services" class="direction-link">Подробнее →</a>
+                </div>
+            </article>
+
+            <!-- ГИС и картография -->
+            <article class="direction-card direction-gis">
+                <div class="direction-image">
+                    <span class="direction-icon">⌘</span>
+                    <h3>ГИС и картография</h3>
+                </div>
+                <div class="direction-content">
+                    <p>Тематические карты, пространственный анализ, цифровые модели рельефа, обработка геоданных и картографирование.</p>
+                    <a href="#services" class="direction-link">Подробнее →</a>
+                </div>
+            </article>
+
+            <!-- Экологический мониторинг -->
+            <article class="direction-card direction-monitoring">
+                <div class="direction-image">
+                    <span class="direction-icon">⌁</span>
+                    <h3>Экологический мониторинг</h3>
+                </div>
+                <div class="direction-content">
+                    <p>Производственный экологический контроль, дистанционный мониторинг, анализ состояния окружающей среды и природных объектов.</p>
+                    <a href="#services" class="direction-link">Подробнее →</a>
+                </div>
+            </article>
+
+            <!-- Инженерно-сметная документация -->
+            <article class="direction-card direction-engineering">
+                <div class="direction-image">
+                    <span class="direction-icon">▤</span>
+                    <h3>Инженерно-сметная документация</h3>
+                </div>
+                <div class="direction-content">
+                    <p>Локальные и объектные сметы, расчёт стоимости проектных и инженерно-изыскательских работ, сметная документация.</p>
+                    <a href="#services" class="direction-link">Подробнее →</a>
+                </div>
             </article>
 
         </div>
-
     </div>
 </section>
+
 
 
 <!-- ГЕОГРАФИЯ -->
