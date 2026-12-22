@@ -269,6 +269,7 @@ a {
 .activity-service-list .activity-item {
     flex: 0 0 240px;
     width: 240px;
+    min-width: 0;
     min-height: 60px;
     padding: 8px 12px;
     display: flex;
@@ -276,6 +277,7 @@ a {
     justify-content: center;
     text-align: center;
     white-space: normal;
+    overflow-wrap: anywhere;
     line-height: 1.3;
     font-size: 13px;
     font-weight: 500;
