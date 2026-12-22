@@ -19,7 +19,7 @@ navigation.querySelectorAll("a").forEach(link => {
 });
 // Дублирование элементов для бесшовного движения каждой полосы
 const activityTracks = document.querySelectorAll(
-    ".activity-track-main, .activity-track-services"
+    ".activity-track-services"
 );
 
 activityTracks.forEach(track => {
@@ -49,6 +49,44 @@ activityTracks.forEach(track => {
     }
 });
 
+// Подготавливаем верхнюю полосу к бесшовному циклу.
+const mainActivityTrack = document.querySelector(".activity-track-main");
+
+function prepareMainActivityLoop() {
+    if (!mainActivityTrack) return;
+
+    mainActivityTrack.querySelectorAll("[data-activity-clone]").forEach(clone => {
+        clone.remove();
+    });
+
+    const originalItems = Array.from(mainActivityTrack.children);
+    if (!originalItems.length) return;
+
+    const firstItem = originalItems[0];
+    const lastItem = originalItems[originalItems.length - 1];
+    const originalWidth = lastItem.offsetLeft + lastItem.offsetWidth - firstItem.offsetLeft;
+    const viewportWidth = mainActivityTrack.parentElement.clientWidth;
+
+    mainActivityTrack.style.setProperty(
+        "--activity-loop-distance",
+        originalWidth + "px"
+    );
+
+    let trackWidth = originalWidth;
+    while (trackWidth < originalWidth + viewportWidth) {
+        originalItems.forEach(item => {
+            const clone = item.cloneNode(true);
+            clone.setAttribute("aria-hidden", "true");
+            clone.setAttribute("data-activity-clone", "true");
+            mainActivityTrack.appendChild(clone);
+        });
+        trackWidth = mainActivityTrack.scrollWidth;
+    }
+}
+
+prepareMainActivityLoop();
+window.addEventListener("resize", prepareMainActivityLoop);
+
 // Подсветка активного пункта навигации
 const navigationLinks = document.querySelectorAll(".navigation a");
 
@@ -74,8 +112,9 @@ if (mapElement && typeof L !== "undefined") {
   // Создаём интерактивную карту Казахстана
 const map = L.map("kazakhstan-map", {
     zoomControl: true,
-    scrollWheelZoom: false
+    scrollWheelZoom: "center"
  });
+map.scrollWheelZoom.disable();
 
 // Задержка включения масштабирования колёсиком мыши
 let wheelZoomTimer;
@@ -424,8 +463,29 @@ let suppressActivityClick = false;
 // Перетаскивание верхней полосы
 let mainDragging = false;
 let mainStartX = 0;
-let mainStartLeft = 0;
+let mainStartOffset = 0;
 let mainWasDragged = false;
+
+function getMainLoopWidth() {
+    return parseFloat(mainTrack.style.getPropertyValue("--activity-loop-distance")) || 1;
+}
+
+function normalizeMainOffset(offset) {
+    const loopWidth = getMainLoopWidth();
+    return ((offset % loopWidth) + loopWidth) % loopWidth - loopWidth;
+}
+
+function getMainOffset() {
+    const transform = getComputedStyle(mainTrack).transform;
+    return transform === "none" ? 0 : new DOMMatrix(transform).m41;
+}
+
+function freezeMainTrack(offset) {
+    const normalizedOffset = normalizeMainOffset(offset);
+    mainTrack.style.animationName = "none";
+    mainTrack.style.animationPlayState = "paused";
+    mainTrack.style.transform = "translateX(" + normalizedOffset + "px)";
+}
 
 mainTrack.style.cursor = "grab";
 
@@ -436,11 +496,12 @@ mainTrack.addEventListener("pointerdown", function (e) {
     mainWasDragged = false;
 
     mainStartX = e.clientX;
-    mainStartLeft = parseFloat(mainTrack.style.left) || 0;
+    mainStartOffset = getMainOffset();
 
-    mainTrack.style.position = "relative";
     mainTrack.style.transition = "none";
+    mainTrack.style.animationName = "none";
     mainTrack.style.animationPlayState = "paused";
+    mainTrack.style.transform = "translateX(" + mainStartOffset + "px)";
 
     // При движении верхней полосы нижняя замирает
     servicesTrack.style.animationPlayState = "paused";
@@ -457,7 +518,8 @@ document.addEventListener("pointermove", function (e) {
         mainWasDragged = true;
     }
 
-    mainTrack.style.left = (mainStartLeft + distance) + "px";
+    const offset = normalizeMainOffset(mainStartOffset + distance);
+    mainTrack.style.transform = "translateX(" + offset + "px)";
 });
 
 document.addEventListener("pointerup", function () {
@@ -466,8 +528,9 @@ document.addEventListener("pointerup", function () {
     mainDragging = false;
     mainTrack.style.cursor = "grab";
 
+    const currentOffset = getMainOffset();
     mainTrack.style.transition = "";
-    mainTrack.style.animationPlayState = "";
+    freezeMainTrack(currentOffset);
     servicesTrack.style.animationPlayState = "";
 
     if (mainWasDragged) {
@@ -576,12 +639,15 @@ document.addEventListener("pointerup", function () {
 });
 
 document.addEventListener("pointercancel", function () {
-    mainDragging = false;
     serviceDragging = false;
 
-    mainTrack.style.cursor = "grab";
-    mainTrack.style.transition = "";
-    mainTrack.style.animationPlayState = "";
+    if (mainDragging) {
+        const currentMainOffset = getMainOffset();
+        mainDragging = false;
+        mainTrack.style.cursor = "grab";
+        mainTrack.style.transition = "";
+        freezeMainTrack(currentMainOffset);
+    }
 
     servicesTrack.style.animationPlayState = "";
 
@@ -656,7 +722,8 @@ document.addEventListener("pointercancel", function () {
             mainTrack.style.transition = "none";
             servicesTrack.style.transition = "none";
 
-            mainTrack.style.translate = "0px 0px";
+            mainTrack.style.animationName = "none";
+            mainTrack.style.transform = "translateX(0px)";
             servicesTrack.style.translate = "0px 0px";
 
             // Обновляем расположение элементов после сброса смещения
@@ -700,7 +767,7 @@ if (selectedList && listOverflow > 0) {
 
     selectedList.getBoundingClientRect();
 
-    selectedList.style.transition = "transform 10s linear";
+    selectedList.style.transition = "transform 5s linear";
     selectedList.style.transform = "translateX(-" + listOverflow + "px)";
 }
                 // Возвращаем плавное перемещение
@@ -708,7 +775,7 @@ if (selectedList && listOverflow > 0) {
                 servicesTrack.style.transition = "translate 0.8s ease";
 
                 // Центрируем выбранные элементы
-                mainTrack.style.translate = mainOffset + "px 0px";
+                freezeMainTrack(mainOffset);
                 servicesTrack.style.translate = servicesOffset + "px 0px";
 
                 // Через 3 секунды снимаем выделение
@@ -720,14 +787,15 @@ if (selectedList && listOverflow > 0) {
                     selectedGroup.classList.remove("is-selected");
 
                     // Возвращаем полосы в исходное положение
-                    mainTrack.style.translate = "0px 0px";
+                    mainTrack.style.transform = "translateX(0px)";
                     servicesTrack.style.translate = "0px 0px";
 
                     // Возобновляем движение
+                    mainTrack.style.animationName = "";
                     mainTrack.style.animationPlayState = "";
                     servicesTrack.style.animationPlayState = "";
 
-                }, 11000);
+                }, 5000);
 
             });
 
