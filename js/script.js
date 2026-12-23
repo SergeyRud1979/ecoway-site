@@ -359,6 +359,31 @@ map.fitBounds(kazakhstanBounds, {
 // Запоминаем исходный масштаб
 const initialZoom = map.getZoom();
 
+// Флаг как географически привязанный SVG overlay: координаты каждый раз
+// проецируются самой картой, поэтому маска следует за zoom/pan/resize.
+const mapStage = document.getElementById("geography-map-stage");
+const flagScreen = mapStage?.querySelector(".geography-flag-screen");
+let flagPinned = false;
+const setFlagOpen = open => {
+    mapStage?.classList.toggle("is-open", open);
+    if (open) {
+        requestAnimationFrame(() => map.invalidateSize({ pan: false }));
+        window.setTimeout(() => map.invalidateSize({ pan: false }), 1850);
+    }
+};
+mapStage?.addEventListener("mouseenter", () => {
+    if (!flagPinned) setFlagOpen(true);
+});
+mapStage?.addEventListener("mouseleave", () => {
+    if (!flagPinned) setFlagOpen(false);
+});
+flagScreen?.addEventListener("click", () => {
+    if (matchMedia("(hover: none)").matches) {
+        flagPinned = !flagPinned;
+        setFlagOpen(flagPinned);
+    }
+});
+
 // Ограничиваем перемещение пределами Казахстана
 map.setMaxBounds(kazakhstanBounds.pad(0.15));
 map.options.maxBoundsViscosity = 1.0;

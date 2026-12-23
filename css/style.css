@@ -830,15 +830,68 @@ a {
    ===================================== */
 
 
-#kazakhstan-map {
+.geography-map-stage {
+    position: relative;
     width: 100%;
     height: 480px;
     border-radius: 16px;
     border: 1px solid #dce6e3;
     overflow: hidden;
-    background: #FFFFFF;
+    background: #fff;
     box-shadow: 0 8px 25px rgba(24, 70, 43, 0.08);
-    z-index: 1;
+}
+.geography-map-stage #kazakhstan-map {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    border-radius: inherit;
+    box-shadow: none;
+    opacity: 0;
+    transition: opacity 1.8s ease;
+}
+.geography-flag-screen {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background: #fff;
+    pointer-events: auto;
+    opacity: 1;
+    transition: opacity 1.8s ease;
+}
+.geography-flag-screen img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+    display: block;
+}
+.geography-map-hint {
+    position: absolute;
+    z-index: 3;
+    top: 18px;
+    left: 18px;
+    padding: 5px 9px;
+    border-radius: 14px;
+    background: #fff;
+    color: var(--green-dark);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.2;
+    pointer-events: none;
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 1.8s ease, visibility 0s linear 0s;
+}
+.geography-map-stage.is-open .geography-map-hint {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 1.8s ease, visibility 0s linear 1.8s;
+}
+.geography-map-stage.is-open #kazakhstan-map { opacity: 1; }
+.geography-map-stage.is-open .geography-flag-screen { opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) {
+    .geography-map-stage #kazakhstan-map,
+    .geography-flag-screen { transition-duration: .01ms; }
 }
 /* Убираем рамку фокуса при взаимодействии с картой */
 #kazakhstan-map .leaflet-interactive:focus {
